@@ -5,7 +5,7 @@ import "firebase/compat/storage";
 
 // Drop in your real Firebase config or inject via Vite env vars
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "YOUR_API_KEY",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBhP4yEn5HVSGryo-JTgn8TeeIjD1CumLo",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "stillwater-f3c1d.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "stillwater-f3c1d",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "stillwater-f3c1d.firebasestorage.app",
