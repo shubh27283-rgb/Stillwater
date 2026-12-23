@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid}/entries/{entryId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function validAttachments(data) {
+        return data.attachments is list
+          && data.attachments.size() <= 3
+          && data.attachments.every(
+            att,
+            att is map
+            && att.keys().hasOnly(['id', 'url', 'storagePath', 'bytes', 'width', 'height', 'uploaded'])
+            && att.id is string && att.id.size() <= 64
+            && att.url is string
+            && (att.url == '' || att.url.matches('^https://firebasestorage\\.googleapis\\.com/.+'))
+            && att.storagePath is string
+            && (att.storagePath == '' || att.storagePath.matches('^users/' + uid + '/attachments/[A-Za-z0-9_-]{6,64}\\.jpg$'))
+            && att.bytes is number && att.bytes >= 0 && att.bytes <= 2000000
+            && (att.get('width', null) == null || (att.width is number && att.width >= 0 && att.width <= 10000))
+            && (att.get('height', null) == null || (att.height is number && att.height >= 0 && att.height <= 10000))
+            && att.get('uploaded', false) is bool
+          );
+      }
+
+      allow read: if isOwner();
+
+      allow create, update: if isOwner()
+        && request.resource.data.attachments is list
+        && validAttachments(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
